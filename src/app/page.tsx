@@ -1,13 +1,6 @@
-"use client";
-
 import Image from "next/image";
-import { useCallback } from "react";
 
 export default function Home() {
-  const onSubmit = useCallback(() => {
-    console.log("submit");
-  }, []);
-
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 max-w-3xl flex-col items-center justify-center py-32 px-16 bg-white dark:bg-black sm:items-start">
@@ -36,10 +29,6 @@ export default function Home() {
             id="input-password"
             className="bg-amber-50 text-black"
           />
-
-          <button type="submit" onSubmit={onSubmit}>
-            Login
-          </button>
         </form>
       </main>
     </div>

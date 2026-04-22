@@ -1,0 +1,61 @@
+# #!/usr/bin/env sh
+
+# FAIL=0
+
+# echo "analyzer-lint: verificando ESLint..."
+# npm run lint 2>&1 || FAIL=1
+# if [ $FAIL -eq 1 ]; then
+#   echo "BLOCK: ESLint errors encontrados — rode 'npm run lint' para ver os detalhes"
+#   exit 1
+# fi
+
+# echo "analyzer-type-check: verificando TypeScript..."
+# npm run type-check 2>&1 || FAIL=1
+# if [ $FAIL -eq 1 ]; then
+#   echo "BLOCK: TypeScript errors encontrados — rode 'npm run type-check' para ver os detalhes"
+#   exit 1
+# fi
+
+# echo "analyzer-architect: verificando arquitetura..."
+
+# ADDED=$(git diff --cached | grep -E "^\+" | grep -v "^+++")
+# STAGED_FILES=$(git diff --cached --name-only)
+
+# # 1. Barrel files (index.ts/tsx que re-exportam módulos)
+# echo "$STAGED_FILES" | grep -E "index\.(ts|tsx)$" | while IFS= read -r f; do
+#   if git show ":$f" 2>/dev/null | grep -qE "^export \* from|^export \{[^}]*\} from"; then
+#     echo "ARCHITECT FAIL [barrel]: $f — barrel files são proibidos (CLAUDE.md)"
+#     exit 2
+#   fi
+# done || { FAIL=1; }
+
+# # 2. TypeScript any em linhas adicionadas
+# if echo "$ADDED" | grep -qE ": any[^a-zA-Z]|as any[^a-zA-Z]|<any>|Array<any>|Promise<any>"; then
+#   echo "ARCHITECT FAIL [any]: uso de TypeScript 'any' detectado no diff — use 'unknown' com type guard"
+#   FAIL=1
+# fi
+
+# # 3. Server Actions importadas dentro de components/forms/
+# echo "$STAGED_FILES" | grep "components/forms/" | while IFS= read -r f; do
+#   if git show ":$f" 2>/dev/null | grep -qE "from ['\"].*actions['\"]"; then
+#     echo "ARCHITECT FAIL [forms]: Server Action importada diretamente em $f — passe onSubmit como prop"
+#     exit 2
+#   fi
+# done || { FAIL=1; }
+
+# # 4. Prisma Client importado fora de lib/services/ ou actions.ts
+# echo "$STAGED_FILES" | grep -vE "lib/services/|actions\.ts$|\.test\.(ts|tsx)$|\.spec\.(ts|tsx)$" | while IFS= read -r f; do
+#   [ -z "$f" ] && continue
+#   if git diff --cached -- "$f" | grep -E "^\+" | grep -v "^+++" | grep -qE "from ['\"]@prisma/client"; then
+#     echo "ARCHITECT FAIL [prisma]: Prisma Client importado em $f — use apenas em lib/services/ ou actions.ts"
+#     exit 2
+#   fi
+# done || { FAIL=1; }
+
+# if [ $FAIL -eq 1 ]; then
+#   echo ""
+#   echo "Commit bloqueado. Corrija as violações acima e tente novamente."
+#   exit 1
+# fi
+
+# echo "Todos os checks passaram. Commitando..."

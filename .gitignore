@@ -42,3 +42,6 @@ next-env.d.ts
 
 # pessoal
 /doc
+.claude/settings.local.json
+
+/app/generated/prisma
